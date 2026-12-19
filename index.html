@@ -103,5 +103,84 @@ document.getElementById('close').onclick=()=>letter.classList.remove('show');
 box.onclick=e=>{if(e.target===box)box.classList.remove('show')};
 letter.onclick=e=>{if(e.target===letter)letter.classList.remove('show')};
 </script>
+
+<!-- 圣诞音乐播放器 -->
+<style>
+  #christmasMusicBtn {
+    position: fixed;
+    right: 18px;
+    bottom: 22px;
+    z-index: 9999;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 18px;
+    background: #718875;
+    color: white;
+    font-size: 14px;
+    box-shadow: 0 3px 12px #0002;
+    cursor: pointer;
+  }
+
+  #christmasMusicPanel {
+    display: none;
+    position: fixed;
+    right: 16px;
+    bottom: 75px;
+    width: min(320px, calc(100vw - 32px));
+    padding: 12px;
+    background: #fffaf3;
+    border: 1px solid #e8dfd3;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px #0002;
+    z-index: 9999;
+  }
+
+  #christmasMusicPanel iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 8px;
+  }
+
+  #christmasMusicClose {
+    display: block;
+    margin: 8px auto 0;
+    border: none;
+    background: transparent;
+    color: #718875;
+    padding: 6px 14px;
+    font-size: 14px;
+  }
+</style>
+
+<button id="christmasMusicBtn" type="button">♫ 圣诞音乐</button>
+
+<div id="christmasMusicPanel">
+  <iframe
+    id="christmasMusicFrame"
+    title="Merry Christmas Mr. Lawrence"
+    allow="autoplay; encrypted-media; picture-in-picture"
+    allowfullscreen>
+  </iframe>
+  <button id="christmasMusicClose" type="button">关闭音乐 ×</button>
+</div>
+
+<script>
+  const musicBtn = document.getElementById('christmasMusicBtn');
+  const musicPanel = document.getElementById('christmasMusicPanel');
+  const musicFrame = document.getElementById('christmasMusicFrame');
+  const musicClose = document.getElementById('christmasMusicClose');
+
+  musicBtn.addEventListener('click', function () {
+    musicPanel.style.display = 'block';
+    musicFrame.src =
+      'https://www.youtube-nocookie.com/embed/LGs_vGt0MY8?autoplay=1&playsinline=1&rel=0';
+  });
+
+  musicClose.addEventListener('click', function () {
+    musicFrame.src = '';
+    musicPanel.style.display = 'none';
+  });
+</script>
 </body>
 </html>
