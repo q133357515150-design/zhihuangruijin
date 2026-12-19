@@ -103,7 +103,7 @@ document.getElementById('close').onclick=()=>letter.classList.remove('show');
 box.onclick=e=>{if(e.target===box)box.classList.remove('show')};
 letter.onclick=e=>{if(e.target===letter)letter.classList.remove('show')};
 </script>
-<!-- 圣诞音乐播放器 -->
+<!-- 圣诞纯音乐播放器 -->
 <style>
   #christmasMusicBtn {
     position: fixed;
@@ -119,44 +119,32 @@ letter.onclick=e=>{if(e.target===letter)letter.classList.remove('show')};
     box-shadow: 0 3px 12px #0002;
     cursor: pointer;
   }
-
-  #christmasMusicFrame {
-    position: fixed;
-    width: 1px;
-    height: 1px;
-    left: -10px;
-    bottom: -10px;
-    opacity: 0;
-    pointer-events: none;
-    border: 0;
-  }
 </style>
 
 <button id="christmasMusicBtn" type="button">♫ 播放音乐</button>
-
-<iframe
-  id="christmasMusicFrame"
-  title="圣诞背景音乐"
-  allow="autoplay; encrypted-media"
-  tabindex="-1">
-</iframe>
+<audio id="christmasAudio" preload="none" src="./mvmp4265_%E6%A0%91_%E5%9C%A3%E8%AF%9E%E5%BF%AB%E4%B9%90%E5%8A%B3%E4%BC%A6%E6%96%AF%E5%85%88%E7%94%9F%EF%BC%81_013Pa3jW13I0Dd_1_0%20%5Bmqms%5D.mp3"></audio>
 
 <script>
   const musicBtn = document.getElementById('christmasMusicBtn');
-  const musicFrame = document.getElementById('christmasMusicFrame');
-  let musicPlaying = false;
+  const audio = document.getElementById('christmasAudio');
 
-  musicBtn.addEventListener('click', function () {
-    if (!musicPlaying) {
-      musicFrame.src =
-        'https://www.youtube-nocookie.com/embed/LGs_vGt0MY8?autoplay=1&controls=0&playsinline=1&rel=0';
-      musicBtn.textContent = '♫ 暂停音乐';
-      musicPlaying = true;
+  musicBtn.addEventListener('click', async () => {
+    if (audio.paused) {
+      try {
+        await audio.play();
+        musicBtn.textContent = '♫ 暂停音乐';
+      } catch (error) {
+        musicBtn.textContent = '♫ 播放失败，请重试';
+      }
     } else {
-      musicFrame.src = '';
+      audio.pause();
       musicBtn.textContent = '♫ 播放音乐';
-      musicPlaying = false;
     }
   });
-</script></body>
+
+  audio.addEventListener('ended', () => {
+    musicBtn.textContent = '♫ 播放音乐';
+  });
+</script>
+</body>
 </html>
