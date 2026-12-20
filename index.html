@@ -454,33 +454,40 @@ photoPage.addEventListener('click',(event)=>{
   }
   document.getElementById('memoryPage').scrollIntoView({behavior:'smooth',block:'start'});
 });
-// 第三页：只有明确点击才进入第四页；滑动/拖动绝不触发翻页。
+// 第三页：在指针抬起时直接区分点击与滑动，避免移动端 click 合成事件误判。
 (()=>{
  const page=document.getElementById('memoryPage');
- let startX=0,startY=0,moved=false,active=false,allowClick=false;
+ let startX=0,startY=0,active=false,moved=false,lastHandled=0;
+ const threshold=12;
  page.style.touchAction='pan-y';
  page.addEventListener('pointerdown',event=>{
    if(!event.isPrimary)return;
-   active=true;allowClick=false;moved=false;
+   active=true;moved=false;
    startX=event.clientX;startY=event.clientY;
  });
  page.addEventListener('pointermove',event=>{
    if(!active||!event.isPrimary)return;
-   if(Math.hypot(event.clientX-startX,event.clientY-startY)>10)moved=true;
+   if(Math.hypot(event.clientX-startX,event.clientY-startY)>threshold)moved=true;
  });
  page.addEventListener('pointerup',event=>{
    if(!active||!event.isPrimary)return;
-   allowClick=!moved;active=false;
+   const wasTap=!moved&&Math.hypot(event.clientX-startX,event.clientY-startY)<=threshold;
+   active=false;
+   if(wasTap){
+     lastHandled=Date.now();
+     document.getElementById('voicePage').scrollIntoView({behavior:'smooth',block:'start'});
+   }
  });
- page.addEventListener('pointercancel',()=>{
-   active=false;allowClick=false;moved=true;
- });
+ page.addEventListener('pointercancel',()=>{active=false;moved=true;});
+ // 阻止同一次触摸随后生成的 click 再触发其他翻页逻辑。
  page.addEventListener('click',event=>{
-   if(!event.isTrusted)return;
-   // 键盘等无指针点击仍可正常使用；触屏/鼠标必须是未移动的点击。
-   if(event.detail!==0&&!allowClick)return;
-   allowClick=false;
-   document.getElementById('voicePage').scrollIntoView({behavior:'smooth',block:'start'});
+   if(Date.now()-lastHandled<700)event.preventDefault();
+ },true);
+ // 支持键盘触发的无指针点击。
+ page.addEventListener('click',event=>{
+   if(event.isTrusted&&event.detail===0){
+     document.getElementById('voicePage').scrollIntoView({behavior:'smooth',block:'start'});
+   }
  });
 })();
 // 第四页点击空白区域进入最后一页；录音卡片仍只负责播放。
