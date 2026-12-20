@@ -21,7 +21,7 @@ button{cursor:pointer;font:14px system-ui;letter-spacing:1px}
 .open{border:1px solid #d9ded4;background:#fff9;border-radius:30px;padding:13px 24px;color:#526b59}
 footer{font:10px system-ui;letter-spacing:2px;color:#b0b3aa;margin-top:35px}
 .overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(30,43,34,.88);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px}
-.overlay.show{display:flex}
+.overlay.show,.overlay.closing{display:flex}
 .dialog,.letter{background:#fffdf8;border-radius:16px;padding:28px 24px;width:min(100%,390px);text-align:center;box-shadow:0 18px 60px #26362930}
 .dialog h2,.letter h2{font-weight:500;color:#526b59}
 .dialog p{font-size:13px;color:#899187;line-height:1.8}
@@ -33,6 +33,7 @@ input{width:100%;padding:13px;border:1px solid #dfe3da;border-radius:10px;text-a
 .confirm{background:#718675;color:white}
 .letter{max-height:85vh;overflow:auto;text-align:left;border-radius:4px;position:relative;opacity:0;transform:translateY(18px) scaleY(.08);transform-origin:top;transition:all .9s cubic-bezier(.2,.75,.25,1)}
 #letter.show .letter{opacity:1;transform:translateY(0) scaleY(1)}
+#letter.closing .letter{opacity:0;transform:translateY(18px) scaleY(.08)}
 /* 手机端打开信件时，彻底隐藏主页，避免圣诞树透出 */
 #passwordBox,#letter{z-index:10000!important}
 body.letter-open main,body.letter-open #christmasMusicBtn{visibility:hidden!important}
@@ -222,7 +223,7 @@ body{display:block;padding:0}
 
 愿你平安、快乐，想做的事情都顺顺利利。还有——我会一直把你放在心上。</div>
 <div class="sign">喜欢你的我 ♡</div>
-<button class="close next-page-arrow" id="nextPage" aria-label="前往下一页">⌄</button>
+<button class="close" id="nextPage">轻轻合上这封信</button>
 </div>
 </div>
 
@@ -274,11 +275,16 @@ document.getElementById('error').textContent='';
 document.getElementById('error').textContent='密码好像不太对，再试一次吧 ♡';
 pass.select();
 }};
-document.getElementById('nextPage').onclick=()=>{
-  letter.classList.remove('show');
-  document.body.classList.remove('letter-open');
-  document.getElementById('photoPage').scrollIntoView({behavior:'smooth',block:'start'});
+const closeLetterAndGoNext=()=>{
+  if(letter.classList.contains('closing')) return;
+  letter.classList.add('closing');
+  window.setTimeout(()=>{
+    letter.classList.remove('show','closing');
+    document.body.classList.remove('letter-open');
+    document.getElementById('photoPage').scrollIntoView({behavior:'smooth',block:'start'});
+  },900);
 };
+document.getElementById('nextPage').onclick=closeLetterAndGoNext;
 document.getElementById('showWish').onclick=()=>{
   document.getElementById('wallWish').classList.add('visible');
   document.getElementById('showWish').style.display='none';
