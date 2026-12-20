@@ -598,52 +598,94 @@ letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');documen
 </style>
 
 <button id="christmasMusicBtn" type="button">♫ 播放音乐</button>
-<audio id="christmasAudio" preload="none" src="./mvmp4265_%E6%A0%91_%E5%9C%A3%E8%AF%9E%E5%BF%AB%E4%B9%90%E5%8A%B3%E4%BC%A6%E6%96%AF%E5%85%88%E7%94%9F%EF%BC%81_013Pa3jW13I0Dd_1_0%20%5Bmqms%5D.mp3"></audio>
+<audio id="christmasAudio" preload="auto" playsinline src="./mvmp4265_%E6%A0%91_%E5%9C%A3%E8%AF%9E%E5%BF%AB%E4%B9%90%E5%8A%B3%E4%BC%A6%E6%96%AF%E5%85%88%E7%94%9F%EF%BC%81_013Pa3jW13I0Dd_1_0%20%5Bmqms%5D.mp3"></audio>
 
 <script>
   const musicBtn = document.getElementById('christmasMusicBtn');
   const audio = document.getElementById('christmasAudio');
-  // 记住音乐是否正在播放；页面弹层切换时尽量保持连续播放。
-  let musicWasPlaying = false;
-  const rememberMusicState = () => { musicWasPlaying = !audio.paused && !audio.ended; };
-  ['play','playing'].forEach(type => audio.addEventListener(type, rememberMusicState));
-  audio.addEventListener('pause', () => { if (!audio.ended) musicWasPlaying = false; });
+  // 背景音乐：记录用户播放意图，处理缓冲、短暂网络中断与页面恢复。
+  let musicWanted = false;
+  let resumeTimer = null;
+  let retryCount = 0;
+  const MAX_RETRIES = 3;
+  const setMusicLabel = (label) => { musicBtn.textContent = label; };
+  const updateMusicLabel = () => {
+    if (audio.error) setMusicLabel('♫ 播放失败，请重试');
+    else if (!audio.paused && !audio.ended) setMusicLabel('♫ 暂停音乐');
+    else if (musicWanted) setMusicLabel('♫ 继续播放音乐');
+    else setMusicLabel('♫ 播放音乐');
+  };
   const tryResumeMusic = async () => {
-    if (!musicWasPlaying || !audio.paused || audio.ended) return;
+    if (!musicWanted || document.hidden || !audio.paused || audio.ended) return;
     try {
       await audio.play();
-      musicBtn.textContent = '♫ 暂停音乐';
+      retryCount = 0;
+      updateMusicLabel();
     } catch (_) {
-      // 浏览器可能禁止非用户手势触发的恢复，保留按钮供用户手动继续。
-      musicBtn.textContent = '♫ 继续播放音乐';
+      // 浏览器可能要求用户手势；保留继续播放按钮，不进行高频重试。
+      setMusicLabel('♫ 继续播放音乐');
     }
   };
-  const musicObserver = new MutationObserver(() => {
-    if (document.getElementById('letter').classList.contains('show')) {
-      tryResumeMusic();
-    }
+  const scheduleRecovery = () => {
+    if (!musicWanted || document.hidden || resumeTimer || retryCount >= MAX_RETRIES) return;
+    resumeTimer = window.setTimeout(async () => {
+      resumeTimer = null;
+      if (!musicWanted || document.hidden) return;
+      if (audio.paused && !audio.ended) {
+        retryCount++;
+        try {
+          audio.load();
+          await audio.play();
+          retryCount = 0;
+        } catch (_) {
+          updateMusicLabel();
+          if (retryCount < MAX_RETRIES) scheduleRecovery();
+          return;
+        }
+      } else if (audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+        retryCount++;
+        if (retryCount < MAX_RETRIES) scheduleRecovery();
+      }
+    }, 1800);
+  };
+  audio.addEventListener('play', updateMusicLabel);
+  audio.addEventListener('playing', () => { retryCount = 0; updateMusicLabel(); });
+  audio.addEventListener('waiting', scheduleRecovery);
+  audio.addEventListener('stalled', scheduleRecovery);
+  audio.addEventListener('error', () => {
+    if (musicWanted) scheduleRecovery();
+    else updateMusicLabel();
   });
-  musicObserver.observe(document.getElementById('letter'), {attributes:true, attributeFilter:['class']});
+  audio.addEventListener('canplay', () => { retryCount = 0; });
+  audio.addEventListener('pause', updateMusicLabel);
+  audio.addEventListener('ended', () => {
+    musicWanted = false;
+    updateMusicLabel();
+  });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) tryResumeMusic();
   });
-
+  const musicObserver = new MutationObserver(() => {
+    if (document.getElementById('letter').classList.contains('show')) tryResumeMusic();
+  });
+  musicObserver.observe(document.getElementById('letter'), {attributes:true, attributeFilter:['class']});
   musicBtn.addEventListener('click', async () => {
     if (audio.paused) {
+      musicWanted = true;
+      retryCount = 0;
       try {
+        if (audio.error) audio.load();
         await audio.play();
-        musicBtn.textContent = '♫ 暂停音乐';
-      } catch (error) {
-        musicBtn.textContent = '♫ 播放失败，请重试';
+        updateMusicLabel();
+      } catch (_) {
+        setMusicLabel('♫ 播放失败，请重试');
       }
     } else {
+      musicWanted = false;
+      if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; }
       audio.pause();
-      musicBtn.textContent = '♫ 播放音乐';
+      updateMusicLabel();
     }
-  });
-
-  audio.addEventListener('ended', () => {
-    musicBtn.textContent = '♫ 播放音乐';
   });
 </script>
 
