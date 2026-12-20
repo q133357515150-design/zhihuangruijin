@@ -33,6 +33,16 @@ input{width:100%;padding:13px;border:1px solid #dfe3da;border-radius:10px;text-a
 .confirm{background:#718675;color:white}
 .letter{max-height:85vh;overflow:auto;text-align:left;border-radius:4px;position:relative;opacity:0;transform:translateY(18px) scaleY(.08);transform-origin:top;transition:all .9s cubic-bezier(.2,.75,.25,1)}
 #letter.show .letter{opacity:1;transform:translateY(0) scaleY(1)}
+/* 手机端打开信件时，彻底隐藏主页，避免圣诞树透出 */
+#passwordBox,#letter{z-index:10000!important}
+body.letter-open main,body.letter-open #christmasMusicBtn{visibility:hidden!important}
+@media(max-width:600px){
+  #letter{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+    padding:16px!important;overflow-y:auto!important;background:rgba(25,39,30,.96)!important;
+    align-items:center!important;justify-content:center!important}
+  #letter .letter{max-height:82dvh!important;width:min(100%,390px)!important;
+    transform-origin:center!important}
+}
 .letter h2{font-size:20px}
 .letter .body{font-size:14px;line-height:2.2;color:#68766b;white-space:pre-line}
 .sign{text-align:right;color:#bd7770;margin-top:20px}
@@ -184,15 +194,16 @@ document.getElementById('confirm').onclick=()=>{
 if(pass.value==='0728'){
 box.classList.remove('show');
 letter.classList.add('show');
+document.body.classList.add('letter-open');
 pass.value='';
 document.getElementById('error').textContent='';
 }else{
 document.getElementById('error').textContent='密码好像不太对，再试一次吧 ♡';
 pass.select();
 }};
-document.getElementById('close').onclick=()=>letter.classList.remove('show');
+document.getElementById('close').onclick=()=>{letter.classList.remove('show');document.body.classList.remove('letter-open')};
 box.onclick=e=>{if(e.target===box)box.classList.remove('show')};
-letter.onclick=e=>{if(e.target===letter)letter.classList.remove('show')};
+letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');document.body.classList.remove('letter-open')}};
 </script>
 <!-- 圣诞纯音乐播放器 -->
 <style>
