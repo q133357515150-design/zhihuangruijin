@@ -145,6 +145,41 @@ footer{margin-top:27px;color:#a89d8c}
   will-change:opacity,transform,filter;
 }
 
+
+/* 下一页：留给两个人的照片墙 */
+body{display:block;padding:0}
+#photoPage{
+  min-height:100vh;min-height:100svh;width:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:56px 22px;background:
+    radial-gradient(ellipse at 50% 15%,#fffdf7 0%,transparent 55%),
+    linear-gradient(155deg,#e9eee7,#f7f1e8 55%,#e8eee7);
+  scroll-margin-top:0;
+}
+.photo-page-inner{width:min(100%,520px);text-align:center;padding:38px 24px}
+.photo-kicker{font:10px system-ui;letter-spacing:4px;color:#ad8d70;margin-bottom:14px}
+.photo-page-inner h2{font-size:27px;font-weight:500;letter-spacing:3px;color:#526b59;margin:0}
+.photo-subtitle{font-size:13px;line-height:1.9;color:#899489;margin:12px 0 30px}
+.photo-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:390px;margin:0 auto 28px}
+.empty-frame{
+  aspect-ratio:4/5;padding:9px;background:#fffdf8;border:1px solid #d9d2c3;
+  box-shadow:0 8px 22px #526b5918;position:relative;
+}
+.empty-frame:nth-child(2){transform:translateY(17px)}
+.empty-frame:nth-child(3){grid-column:1/-1;width:calc(50% - 9px);justify-self:center;aspect-ratio:4/3;transform:translateY(17px)}
+.empty-frame::before{content:"";position:absolute;inset:8px;border:1px solid #e7e0d3}
+.empty-frame span{position:absolute;inset:0;display:grid;place-items:center;color:#d8c9b6;font-size:22px}
+.next-page-arrow,.wish-arrow{
+  display:grid;place-items:center;width:48px;height:48px;padding:0;margin:28px auto 0;
+  border:1px solid #d9ded4;border-radius:50%;background:#fffdf8;color:#718675;
+  font:32px/1 system-ui;cursor:pointer;box-shadow:0 5px 18px #526b5918;
+  animation:arrowBob 1.8s ease-in-out infinite;
+}
+@keyframes arrowBob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.wall-wish{max-width:420px;margin:0 auto;color:#9a625b;font-size:15px;line-height:2;letter-spacing:1px;opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}
+.wall-wish.visible{opacity:1;transform:translateY(0)}
+@media(max-width:380px){.photo-page-inner{padding:30px 10px}.photo-page-inner h2{font-size:23px}.photo-wall{gap:12px}}
+@media(prefers-reduced-motion:reduce){.next-page-arrow,.wish-arrow{animation:none}}
 </style>
 </head>
 <body>
@@ -187,9 +222,24 @@ footer{margin-top:27px;color:#a89d8c}
 
 愿你平安、快乐，想做的事情都顺顺利利。还有——我会一直把你放在心上。</div>
 <div class="sign">喜欢你的我 ♡</div>
-<button class="close" id="close">轻轻合上这封信</button>
+<button class="close next-page-arrow" id="nextPage" aria-label="前往下一页">⌄</button>
 </div>
 </div>
+
+<section id="photoPage" aria-label="我们的照片墙">
+  <div class="photo-page-inner">
+    <div class="photo-kicker">OUR LITTLE MOMENTS</div>
+    <h2>留给我们的照片墙</h2>
+    <p class="photo-subtitle">希望以后，这里会收藏很多美好的瞬间。</p>
+    <div class="photo-wall">
+      <div class="empty-frame"><span>♡</span></div>
+      <div class="empty-frame"><span>♡</span></div>
+      <div class="empty-frame"><span>♡</span></div>
+    </div>
+    <button type="button" id="showWish" class="wish-arrow" aria-label="显示心愿">⌄</button>
+    <p id="wallWish" class="wall-wish" aria-live="polite">这面墙虽然现在是空的，但我希望不久的将来我们会填满它</p>
+  </div>
+</section>
 
 <script>
 const box=document.getElementById('passwordBox');
@@ -224,7 +274,15 @@ document.getElementById('error').textContent='';
 document.getElementById('error').textContent='密码好像不太对，再试一次吧 ♡';
 pass.select();
 }};
-document.getElementById('close').onclick=()=>{letter.classList.remove('show');document.body.classList.remove('letter-open')};
+document.getElementById('nextPage').onclick=()=>{
+  letter.classList.remove('show');
+  document.body.classList.remove('letter-open');
+  document.getElementById('photoPage').scrollIntoView({behavior:'smooth',block:'start'});
+};
+document.getElementById('showWish').onclick=()=>{
+  document.getElementById('wallWish').classList.add('visible');
+  document.getElementById('showWish').style.display='none';
+};
 box.onclick=e=>{if(e.target===box)box.classList.remove('show')};
 letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');document.body.classList.remove('letter-open')}};
 </script>
