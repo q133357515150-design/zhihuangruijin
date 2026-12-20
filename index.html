@@ -201,9 +201,9 @@ letter.onclick=e=>{if(e.target===letter)letter.classList.remove('show')};
     s.style.animationDelay=(-Math.random()*18)+"s";
     document.body.appendChild(s);
   }
-  const originalOpen=document.getElementById("confirm").onclick;
-  document.getElementById("confirm").addEventListener("click",()=>{
-    if(document.getElementById("pass").value==="0728"){
+  const letter=document.getElementById("letter");
+  const observer=new MutationObserver(()=>{
+    if(letter.classList.contains("show")){
       for(let i=0;i<9;i++){
         const h=document.createElement("span");
         h.className="floating-heart";h.textContent="♡";
@@ -215,6 +215,7 @@ letter.onclick=e=>{if(e.target===letter)letter.classList.remove('show')};
       }
     }
   });
+  observer.observe(letter,{attributes:true,attributeFilter:["class"]});
 })();
 </script>
 
