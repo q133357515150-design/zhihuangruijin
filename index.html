@@ -234,7 +234,7 @@ body{display:block;padding:0}
 <section id="photoPage" aria-label="我们的照片墙">
   <div class="photo-page-inner">
     <div class="photo-kicker">OUR LITTLE MOMENTS</div>
-    <h2>留给我们的照片墙</h2>
+    <h2>我们的照片墙</h2>
     <p class="photo-subtitle">希望以后，这里会收藏很多美好的瞬间。</p>
     <div class="photo-wall">
       <div class="empty-frame"></div>
@@ -298,9 +298,24 @@ const closeLetterAndGoNext=()=>{
   },900);
 };
 document.getElementById('nextPage').onclick=closeLetterAndGoNext;
-document.getElementById('photoPage').addEventListener('click',()=>{
-  document.getElementById('wallWish').classList.add('visible');
-},{once:true});
+const photoPage=document.getElementById('photoPage');
+const wallWish=document.getElementById('wallWish');
+// 页面进入时强制保持隐藏；只有用户真正点击第二页才显示。
+wallWish.classList.remove('visible');
+wallWish.setAttribute('aria-hidden','true');
+photoPage.addEventListener('click',(event)=>{
+  if(!event.isTrusted || !photoPageReady) return;
+  wallWish.classList.add('visible');
+  wallWish.removeAttribute('aria-hidden');
+  photoPageReady=false;
+},{once:false});
+let photoPageReady=false;
+const photoPageObserver=new IntersectionObserver((entries)=>{
+  if(entries.some(entry=>entry.isIntersecting && entry.intersectionRatio>=0.5)){
+    photoPageReady=true;
+  }
+},{threshold:[0.5]});
+photoPageObserver.observe(photoPage);
 box.onclick=e=>{if(e.target===box)box.classList.remove('show')};
 letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');document.body.classList.remove('letter-open')}};
 </script>
