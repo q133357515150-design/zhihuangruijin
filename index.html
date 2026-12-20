@@ -174,7 +174,7 @@ body{display:block;padding:0}
 #photoPage{cursor:pointer}
 #photoPage button,#photoPage .arrow,#photoPage [class*="arrow"],#photoPage [aria-label*="前往下一页"]{display:none!important}
 .wall-wish{text-align:center;max-width:420px;margin:0 auto;color:#9a625b;font-size:15px;line-height:2;letter-spacing:1px;opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}
-.wall-wish.visible{opacity:1;transform:translateY(0)}
+.wall-wish span{display:block}.wall-wish.visible{opacity:1;transform:translateY(0)}
 @media(max-width:380px){.photo-page-inner{padding:30px 10px}.photo-page-inner h2{font-size:23px}.photo-wall{gap:12px}}
 
 </style>
@@ -233,7 +233,7 @@ body{display:block;padding:0}
       <div class="empty-frame"></div>
       <div class="empty-frame"></div>
     </div>
-        <p id="wallWish" class="wall-wish" aria-live="polite">这面墙虽然现在是空的<br>但我希望不久的将来我们会填满它</p>
+        <p id="wallWish" class="wall-wish" aria-live="polite"><span>这面墙虽然现在是空的</span><span>但我希望不久的将来我们会填满它</span></p>
   </div>
 </section>
 
