@@ -7,8 +7,8 @@
 <title>圣诞快乐，黄瑞瑾 ♡</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#f7f5ef;color:#59645b;font-family:"Noto Serif SC","Songti SC",serif;display:flex;align-items:center;justify-content:center;padding:24px}
-main{text-align:center;width:100%;max-width:440px;padding:25px 12px}
+body{margin:0;min-height:100vh;display:block;padding:0;overflow-x:hidden;background:#f7f5ef;color:#59645b;font-family:"Noto Serif SC","Songti SC",serif}
+main{text-align:center;width:100%;max-width:440px;padding:25px 12px;margin:0 auto}
 .kicker{font:11px system-ui;letter-spacing:4px;color:#a2a69b;margin-bottom:25px}
 h1{font-size:38px;font-weight:500;letter-spacing:5px;line-height:1.6;color:#526b59;margin:0}
 h1 span{display:block;font-size:30px}
@@ -243,6 +243,7 @@ body{display:block;padding:0}
 
 /* 最后一页：温柔、饱满的圣诞收尾 */
 #endingPage{min-height:100vh;min-height:100svh;width:100%;padding:50px 22px;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.92),transparent 58%),linear-gradient(155deg,#f7eee8,#f4eee1 52%,#e9eee5);scroll-margin-top:0;position:relative;overflow:hidden}
+#endingPage{clear:both;visibility:visible!important;opacity:1!important;flex:0 0 auto}
 .ending-inner{width:min(100%,680px);margin:auto;position:relative;z-index:1}
 .ending-kicker{font:10px system-ui;letter-spacing:5px;color:#ad8d70;margin-bottom:28px}
 .ending-inner h2{margin:0 auto;color:#526b59;font-size:clamp(34px,8vw,58px);line-height:1.55;font-weight:850;letter-spacing:2px;text-shadow:0 2px 0 #fff,0 5px 18px rgba(82,107,89,.13);-webkit-text-stroke:.35px currentColor}
@@ -456,9 +457,13 @@ photoPage.addEventListener('click',(event)=>{
 // 第四页点击空白区域进入最后一页；录音卡片仍只负责播放。
 (()=>{
  const page=document.getElementById('voicePage');
+ const ending=document.getElementById('endingPage');
+ let navigating=false;
  page.addEventListener('click',event=>{
-   if(!event.isTrusted||event.target.closest('.voice-card'))return;
-   document.getElementById('endingPage').scrollIntoView({behavior:'smooth',block:'start'});
+   if(!event.isTrusted||event.target.closest('.voice-card')||navigating)return;
+   navigating=true;
+   window.scrollTo({top:ending.getBoundingClientRect().top+window.scrollY,behavior:'smooth'});
+   window.setTimeout(()=>{navigating=false;},900);
  });
 })();
 (()=>{
