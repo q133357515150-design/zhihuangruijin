@@ -185,14 +185,6 @@ body{display:block;padding:0}
 .wall-wish span{display:block}.wall-wish.visible{opacity:1;transform:translateY(0)}
 @media(max-width:380px){.photo-page-inner{padding:30px 10px}.photo-page-inner h2{font-size:23px}.photo-wall{gap:12px}}
 
-.memory-nav{
-  display:inline-block;margin:28px auto 0;padding:12px 24px;border:1px solid #c9d5c8;
-  border-radius:24px;background:#718875;color:#fff;font-size:14px;letter-spacing:1px;
-  box-shadow:0 6px 16px rgba(68,94,73,.16);cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-}
-.memory-nav:active{transform:scale(.98)}
-
 /* 第三页：我们的回忆便利贴墙 */
 #memoryPage{
   min-height:100svh;width:100%;padding:64px 20px 76px;
@@ -288,7 +280,6 @@ body{display:block;padding:0}
       <div class="empty-frame"></div>
     </div>
         <p id="wallWish" class="wall-wish" aria-live="polite"><span>这面墙虽然现在是空的</span><span>但我希望不久的将来我们会填满它</span></p>
-    <button id="toMemoryPage" class="memory-nav">看看我们的回忆 ↓</button>
   </div>
 </section>
 
@@ -364,28 +355,31 @@ const closeLetterAndGoNext=()=>{
   },900);
 };
 document.getElementById('nextPage').onclick=closeLetterAndGoNext;
-document.getElementById('toMemoryPage').addEventListener('click',(event)=>{
-  event.stopPropagation();
-  document.getElementById('memoryPage').scrollIntoView({behavior:'smooth',block:'start'});
-});
 const photoPage=document.getElementById('photoPage');
 const wallWish=document.getElementById('wallWish');
-// 页面进入时强制保持隐藏；只有用户真正点击第二页才显示。
+// 第二页：第一次点击显示文字；文字显示后，再次点击任意位置进入第三页。
 wallWish.classList.remove('visible');
 wallWish.setAttribute('aria-hidden','true');
-photoPage.addEventListener('click',(event)=>{
-  if(!event.isTrusted || !photoPageReady) return;
-  wallWish.classList.add('visible');
-  wallWish.removeAttribute('aria-hidden');
-  photoPageReady=false;
-},{once:false});
 let photoPageReady=false;
+let wallWishShown=false;
 const photoPageObserver=new IntersectionObserver((entries)=>{
   if(entries.some(entry=>entry.isIntersecting && entry.intersectionRatio>=0.5)){
     photoPageReady=true;
+  }else if(entries.every(entry=>!entry.isIntersecting)){
+    photoPageReady=false;
   }
 },{threshold:[0.5]});
 photoPageObserver.observe(photoPage);
+photoPage.addEventListener('click',(event)=>{
+  if(!event.isTrusted || !photoPageReady) return;
+  if(!wallWishShown){
+    wallWishShown=true;
+    wallWish.classList.add('visible');
+    wallWish.removeAttribute('aria-hidden');
+  }else{
+    document.getElementById('memoryPage').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+});
 box.onclick=e=>{if(e.target===box)box.classList.remove('show')};
 letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');document.body.classList.remove('letter-open')}};
 </script>
