@@ -37,6 +37,45 @@ input{width:100%;padding:13px;border:1px solid #dfe3da;border-radius:10px;text-a
 .letter .body{font-size:14px;line-height:2.2;color:#68766b;white-space:pre-line}
 .sign{text-align:right;color:#bd7770;margin-top:20px}
 .close{display:block;margin:22px auto 0;background:#eff0eb;color:#718675}
+
+/* 冬日圣诞氛围升级 */
+body{
+  position:relative;overflow-x:hidden;
+  background:
+    radial-gradient(ellipse at 50% 18%,#fffdf5 0%,#f7f5ef 48%,#e9eee7 100%);
+}
+body::before,body::after{
+  content:"";position:fixed;pointer-events:none;z-index:-1;border-radius:50%;
+  filter:blur(2px);opacity:.55;
+}
+body::before{width:260px;height:260px;left:-110px;top:8%;background:radial-gradient(circle,#e5eddf 0%,transparent 70%)}
+body::after{width:300px;height:300px;right:-130px;bottom:5%;background:radial-gradient(circle,#f2dfd9 0%,transparent 70%)}
+main{position:relative;z-index:1}
+.kicker{color:#a88b78}
+.tree{position:relative;display:inline-block;animation:treeGlow 3.5s ease-in-out infinite}
+.tree::after{
+  content:"✦  ·  ✧  ·  ✦";position:absolute;left:50%;top:-13px;
+  transform:translateX(-50%);width:180px;color:#d6b879;font-size:13px;
+  letter-spacing:12px;white-space:nowrap;opacity:.8;animation:twinkle 2s ease-in-out infinite;
+}
+.open{box-shadow:0 5px 18px #71867525;transition:transform .25s,box-shadow .25s}
+.open:active{transform:scale(.97)}
+.heart{animation:heartPulse 2.4s ease-in-out infinite}
+#christmasMusicBtn{box-shadow:0 5px 18px #526b5930;backdrop-filter:blur(8px)}
+.snowflake{position:fixed;top:-24px;z-index:5;pointer-events:none;color:#fff;
+ text-shadow:0 0 7px #b9c9c0;font-size:12px;opacity:.85;
+ animation:snowFall linear infinite}
+@keyframes snowFall{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes treeGlow{0%,100%{filter:drop-shadow(0 0 2px #d9c99b)}50%{filter:drop-shadow(0 0 12px #e6d39b)}}
+@keyframes heartPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.floating-heart{position:fixed;z-index:20;pointer-events:none;color:#c7837c;
+ font-size:18px;animation:heartRise 1.8s ease-out forwards}
+@keyframes heartRise{to{transform:translateY(-130px) scale(1.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .tree,.tree::after,.heart,.snowflake,.floating-heart{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -146,5 +185,38 @@ letter.onclick=e=>{if(e.target===letter)letter.classList.remove('show')};
     musicBtn.textContent = '♫ 播放音乐';
   });
 </script>
+
+<script>
+/* 轻柔飘雪与信件爱心 */
+(()=>{
+  const symbols=["❄","✧","·"];
+  for(let i=0;i<24;i++){
+    const s=document.createElement("span");
+    s.className="snowflake";
+    s.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    s.style.left=Math.random()*100+"vw";
+    s.style.fontSize=(8+Math.random()*10)+"px";
+    s.style.setProperty("--drift",(Math.random()*100-50)+"px");
+    s.style.animationDuration=(9+Math.random()*13)+"s";
+    s.style.animationDelay=(-Math.random()*18)+"s";
+    document.body.appendChild(s);
+  }
+  const originalOpen=document.getElementById("confirm").onclick;
+  document.getElementById("confirm").addEventListener("click",()=>{
+    if(document.getElementById("pass").value==="0728"){
+      for(let i=0;i<9;i++){
+        const h=document.createElement("span");
+        h.className="floating-heart";h.textContent="♡";
+        h.style.left=(42+Math.random()*16)+"vw";
+        h.style.top=(58+Math.random()*12)+"vh";
+        h.style.animationDelay=(Math.random()*.35)+"s";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),2300);
+      }
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
