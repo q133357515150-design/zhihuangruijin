@@ -347,11 +347,11 @@ body{display:block;padding:0}
     <h2>想听的时候点一下</h2>
     <p class="voice-intro">想听哪一句，就点开哪一段声音。</p>
     <div class="voice-list">
+      <button class="voice-card" type="button" data-audio="./早安.m4a"><span class="voice-icon">♫</span><span class="voice-name">早安</span></button>
+      <button class="voice-card" type="button" data-audio="./晚安.m4a"><span class="voice-icon">♫</span><span class="voice-name">晚安</span></button>
       <button class="voice-card" type="button" data-audio="./关心.m4a"><span class="voice-icon">♫</span><span class="voice-name">关心</span></button>
       <button class="voice-card" type="button" data-audio="./叮嘱.m4a"><span class="voice-icon">♫</span><span class="voice-name">叮嘱</span></button>
       <button class="voice-card" type="button" data-audio="./想我.m4a"><span class="voice-icon">♫</span><span class="voice-name">想我</span></button>
-      <button class="voice-card" type="button" data-audio="./早安.m4a"><span class="voice-icon">♫</span><span class="voice-name">早安</span></button>
-      <button class="voice-card" type="button" data-audio="./晚安.m4a"><span class="voice-icon">♫</span><span class="voice-name">晚安</span></button>
       <button class="voice-card" type="button" data-audio="./爱你.m4a"><span class="voice-icon">♫</span><span class="voice-name">爱你</span></button>
     </div>
     <p class="voice-status" id="voiceStatus" aria-live="polite">点一下卡片，就能听到声音 ♡</p>
@@ -444,29 +444,38 @@ photoPage.addEventListener('click',(event)=>{
   },{passive:true});
 })();
 
-// 六段录音共用一个播放器，切换卡片时先停止上一段。
+// 六段录音共用播放器，避免快速切换时旧请求影响新录音；网络短暂失败时自动重试一次。
 (()=>{
   const player=document.getElementById('voiceAudio');
   const status=document.getElementById('voiceStatus');
   const cards=[...document.querySelectorAll('.voice-card')];
-  const resetCards=()=>cards.forEach(card=>card.classList.remove('playing'));
+  let request=0,active=null;
+  const reset=()=>cards.forEach(c=>c.classList.remove('playing'));
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   cards.forEach(card=>card.addEventListener('click',async()=>{
-    const src=card.dataset.audio;
-    if(player.src && player.src===new URL(src,document.baseURI).href && !player.paused){
-      player.pause();resetCards();status.textContent='已暂停，再点一下可以继续听 ♡';return;
-    }
-    player.pause();player.currentTime=0;resetCards();
-    player.src=src;player.load();
-    try{
-      await player.play();card.classList.add('playing');
-      status.textContent='正在播放：'+card.querySelector('.voice-name').textContent+' ♡';
-    }catch(error){
-      status.textContent='这段录音暂时无法播放，请稍后再试。';
+    const id=++request,src=new URL(encodeURI(card.dataset.audio),document.baseURI).href;
+    if(player.src===src&&!player.paused){player.pause();active=null;reset();status.textContent='已暂停，再点一下可以继续听 ♡';return;}
+    player.pause();active=null;reset();player.removeAttribute('src');player.load();player.src=src;player.load();active=card;
+    status.textContent='正在加载：'+card.querySelector('.voice-name').textContent+' ♡';
+    for(let attempt=0;attempt<2;attempt++){
+      if(id!==request)return;
+      try{
+        await player.play();
+        if(id!==request)return;
+        card.classList.add('playing');status.textContent='正在播放：'+card.querySelector('.voice-name').textContent+' ♡';return;
+      }catch(error){
+        if(id!==request)return;
+        if(error&&error.name==='NotAllowedError'){status.textContent='浏览器暂时阻止了播放，请再点一次这段录音。';return;}
+        const retry=error&&(error.name==='AbortError'||error.name==='NetworkError'||(player.error&&player.error.code===2));
+        if(retry&&attempt===0){await delay(450);if(id!==request)return;player.load();continue;}
+        status.textContent=error&&error.name==='NotSupportedError'?'当前浏览器暂不支持这段录音格式。':'录音加载不稳定，请检查网络后再点一次。';
+        active=null;reset();return;
+      }
     }
   }));
-  player.addEventListener('ended',()=>{resetCards();status.textContent='听完啦，想听的时候再点一下 ♡';});
-  player.addEventListener('error',()=>{resetCards();status.textContent='录音加载失败，请检查网络后重试。';});
-})();
+  player.addEventListener('ended',()=>{if(active)active.classList.remove('playing');active=null;status.textContent='听完啦，想听的时候再点一下 ♡';});
+  player.addEventListener('error',()=>{if(!active)return;const name=active.querySelector('.voice-name').textContent;status.textContent='“'+name+'”加载失败，请检查网络后再点一次重试。';active.classList.remove('playing');});
+})();;
 box.onclick=e=>{if(e.target===box)box.classList.remove('show')};
 letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');document.body.classList.remove('letter-open')}};
 </script>
