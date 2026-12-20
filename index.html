@@ -454,6 +454,35 @@ photoPage.addEventListener('click',(event)=>{
   }
   document.getElementById('memoryPage').scrollIntoView({behavior:'smooth',block:'start'});
 });
+// 第三页：只有明确点击才进入第四页；滑动/拖动绝不触发翻页。
+(()=>{
+ const page=document.getElementById('memoryPage');
+ let startX=0,startY=0,moved=false,active=false,allowClick=false;
+ page.style.touchAction='pan-y';
+ page.addEventListener('pointerdown',event=>{
+   if(!event.isPrimary)return;
+   active=true;allowClick=false;moved=false;
+   startX=event.clientX;startY=event.clientY;
+ });
+ page.addEventListener('pointermove',event=>{
+   if(!active||!event.isPrimary)return;
+   if(Math.hypot(event.clientX-startX,event.clientY-startY)>10)moved=true;
+ });
+ page.addEventListener('pointerup',event=>{
+   if(!active||!event.isPrimary)return;
+   allowClick=!moved;active=false;
+ });
+ page.addEventListener('pointercancel',()=>{
+   active=false;allowClick=false;moved=true;
+ });
+ page.addEventListener('click',event=>{
+   if(!event.isTrusted)return;
+   // 键盘等无指针点击仍可正常使用；触屏/鼠标必须是未移动的点击。
+   if(event.detail!==0&&!allowClick)return;
+   allowClick=false;
+   document.getElementById('voicePage').scrollIntoView({behavior:'smooth',block:'start'});
+ });
+})();
 // 第四页点击空白区域进入最后一页；录音卡片仍只负责播放。
 (()=>{
  const page=document.getElementById('voicePage');
