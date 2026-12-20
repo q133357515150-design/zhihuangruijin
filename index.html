@@ -172,7 +172,14 @@ body{display:block;padding:0}
 .empty-frame span{position:absolute;inset:0;display:grid;place-items:center;color:#d8c9b6;font-size:22px}
 
 #photoPage{cursor:pointer}
-#photoPage,#photoPage *{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#photoPage,#photoPage *{
+  -webkit-tap-highlight-color:rgba(0,0,0,0)!important;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+#photoPage::selection,#photoPage *::selection{background:transparent;color:inherit}
+#photoPage{-webkit-tap-highlight-color:rgba(0,0,0,0)!important;}
 #photoPage button,#photoPage .arrow,#photoPage [class*="arrow"],#photoPage [aria-label*="前往下一页"]{display:none!important}
 .wall-wish{text-align:center;max-width:420px;margin:0 auto;color:#9a625b;font-size:15px;line-height:2;letter-spacing:1px;opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}
 .wall-wish span{display:block}.wall-wish.visible{opacity:1;transform:translateY(0)}
@@ -242,10 +249,20 @@ body{display:block;padding:0}
 const box=document.getElementById('passwordBox');
 const letter=document.getElementById('letter');
 const pass=document.getElementById('pass');
-document.getElementById('show').onclick=()=>{box.classList.add('show');pass.focus()};
+document.getElementById('show').onclick=()=>{
+  if(sessionStorage.getItem('letterPasswordVerified')==='true'){
+    letter.classList.add('show');
+    document.body.classList.add('letter-open');
+    playLetterAnimation();
+  }else{
+    box.classList.add('show');
+    pass.focus();
+  }
+};
 document.getElementById('cancel').onclick=()=>box.classList.remove('show');
 document.getElementById('confirm').onclick=()=>{
 if(pass.value==='0728'){
+sessionStorage.setItem('letterPasswordVerified','true');
 box.classList.remove('show');
 letter.classList.add('show');
 document.body.classList.add('letter-open');
