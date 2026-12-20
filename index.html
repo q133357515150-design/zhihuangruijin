@@ -223,6 +223,21 @@ body{display:block;padding:0}
   .memory-count strong{font-size:34px}
 }
 
+/* 第四页：想听的时候点一下 */
+#voicePage{min-height:100svh;width:100%;padding:64px 20px 78px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 8%,#fffdf7 0%,transparent 52%),linear-gradient(155deg,#f7eee8,#edf0e7 55%,#f3e8e4);scroll-margin-top:0}
+.voice-inner{width:min(100%,560px);text-align:center}
+.voice-kicker{font:10px system-ui;letter-spacing:4px;color:#ad8d70;margin-bottom:14px}
+.voice-inner h2{font-size:28px;font-weight:500;letter-spacing:3px;color:#526b59;margin:0}
+.voice-intro{font-size:13px;line-height:1.9;color:#899489;margin:12px 0 30px}
+.voice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.voice-card{min-height:104px;border:1px solid #e7dfd3;border-radius:18px;background:rgba(255,253,248,.88);box-shadow:0 8px 22px rgba(75,70,55,.09);color:#596b5b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform .2s,background .2s,border-color .2s}
+.voice-card:active{transform:scale(.97)}
+.voice-card .voice-icon{font-size:22px;color:#a87970}
+.voice-card .voice-name{font-size:15px;letter-spacing:2px}
+.voice-card.playing{background:#e8eee5;border-color:#a9b9a5}
+.voice-status{min-height:26px;margin:22px 0 0;font-size:12px;color:#9a756d;letter-spacing:1px}
+@media(max-width:380px){#voicePage{padding:52px 15px 64px}.voice-inner h2{font-size:24px}.voice-list{gap:11px}.voice-card{min-height:96px}}
+
 </style>
 </head>
 <body>
@@ -302,6 +317,24 @@ body{display:block;padding:0}
   </div>
 </section>
 
+<section id="voicePage" aria-label="想听的时候点一下">
+  <div class="voice-inner">
+    <div class="voice-kicker">A LITTLE VOICE FOR YOU</div>
+    <h2>想听的时候点一下</h2>
+    <p class="voice-intro">想听哪一句，就点开哪一段声音。</p>
+    <div class="voice-list">
+      <button class="voice-card" type="button" data-audio="./关心.m4a"><span class="voice-icon">♫</span><span class="voice-name">关心</span></button>
+      <button class="voice-card" type="button" data-audio="./叮嘱.m4a"><span class="voice-icon">♫</span><span class="voice-name">叮嘱</span></button>
+      <button class="voice-card" type="button" data-audio="./想我.m4a"><span class="voice-icon">♫</span><span class="voice-name">想我</span></button>
+      <button class="voice-card" type="button" data-audio="./早安.m4a"><span class="voice-icon">♫</span><span class="voice-name">早安</span></button>
+      <button class="voice-card" type="button" data-audio="./晚安.m4a"><span class="voice-icon">♫</span><span class="voice-name">晚安</span></button>
+      <button class="voice-card" type="button" data-audio="./爱你.m4a"><span class="voice-icon">♫</span><span class="voice-name">爱你</span></button>
+    </div>
+    <p class="voice-status" id="voiceStatus" aria-live="polite">点一下卡片，就能听到声音 ♡</p>
+    <audio id="voiceAudio" preload="none"></audio>
+  </div>
+</section>
+
 <script>
 const box=document.getElementById('passwordBox');
 const letter=document.getElementById('letter');
@@ -371,6 +404,35 @@ photoPage.addEventListener('click',(event)=>{
   }
   document.getElementById('memoryPage').scrollIntoView({behavior:'smooth',block:'start'});
 });
+// 第三页任意位置点击，前往第四页声音收藏。
+document.getElementById('memoryPage').addEventListener('click',(event)=>{
+  if(!event.isTrusted) return;
+  document.getElementById('voicePage').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+// 六段录音共用一个播放器，切换卡片时先停止上一段。
+(()=>{
+  const player=document.getElementById('voiceAudio');
+  const status=document.getElementById('voiceStatus');
+  const cards=[...document.querySelectorAll('.voice-card')];
+  const resetCards=()=>cards.forEach(card=>card.classList.remove('playing'));
+  cards.forEach(card=>card.addEventListener('click',async()=>{
+    const src=card.dataset.audio;
+    if(player.src && player.src===new URL(src,document.baseURI).href && !player.paused){
+      player.pause();resetCards();status.textContent='已暂停，再点一下可以继续听 ♡';return;
+    }
+    player.pause();player.currentTime=0;resetCards();
+    player.src=src;player.load();
+    try{
+      await player.play();card.classList.add('playing');
+      status.textContent='正在播放：'+card.querySelector('.voice-name').textContent+' ♡';
+    }catch(error){
+      status.textContent='这段录音暂时无法播放，请稍后再试。';
+    }
+  }));
+  player.addEventListener('ended',()=>{resetCards();status.textContent='听完啦，想听的时候再点一下 ♡';});
+  player.addEventListener('error',()=>{resetCards();status.textContent='录音加载失败，请检查网络后重试。';});
+})();
 box.onclick=e=>{if(e.target===box)box.classList.remove('show')};
 letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');document.body.classList.remove('letter-open')}};
 </script>
