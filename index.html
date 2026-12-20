@@ -36,7 +36,9 @@ input{width:100%;padding:13px;border:1px solid #dfe3da;border-radius:10px;text-a
 #letter.closing .letter{opacity:0;transform:translateY(18px) scaleY(.08)}
 /* 手机端打开信件时，彻底隐藏主页，避免圣诞树透出 */
 #passwordBox,#letter{z-index:10000!important}
-body.letter-open main,body.letter-open #christmasMusicBtn{visibility:hidden!important}
+body.letter-open main{visibility:hidden!important}
+/* 信件打开时音乐按钮仍保持可见、可操作 */
+body.letter-open #christmasMusicBtn{visibility:visible!important;z-index:10002!important}
 @media(max-width:600px){
   #letter{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
     padding:16px!important;overflow-y:auto!important;background:rgba(25,39,30,.96)!important;
@@ -526,6 +528,30 @@ letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');documen
 <script>
   const musicBtn = document.getElementById('christmasMusicBtn');
   const audio = document.getElementById('christmasAudio');
+  // 记住音乐是否正在播放；页面弹层切换时尽量保持连续播放。
+  let musicWasPlaying = false;
+  const rememberMusicState = () => { musicWasPlaying = !audio.paused && !audio.ended; };
+  ['play','playing'].forEach(type => audio.addEventListener(type, rememberMusicState));
+  audio.addEventListener('pause', () => { if (!audio.ended) musicWasPlaying = false; });
+  const tryResumeMusic = async () => {
+    if (!musicWasPlaying || !audio.paused || audio.ended) return;
+    try {
+      await audio.play();
+      musicBtn.textContent = '♫ 暂停音乐';
+    } catch (_) {
+      // 浏览器可能禁止非用户手势触发的恢复，保留按钮供用户手动继续。
+      musicBtn.textContent = '♫ 继续播放音乐';
+    }
+  };
+  const musicObserver = new MutationObserver(() => {
+    if (document.getElementById('letter').classList.contains('show')) {
+      tryResumeMusic();
+    }
+  });
+  musicObserver.observe(document.getElementById('letter'), {attributes:true, attributeFilter:['class']});
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) tryResumeMusic();
+  });
 
   musicBtn.addEventListener('click', async () => {
     if (audio.paused) {
