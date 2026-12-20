@@ -185,6 +185,44 @@ body{display:block;padding:0}
 .wall-wish span{display:block}.wall-wish.visible{opacity:1;transform:translateY(0)}
 @media(max-width:380px){.photo-page-inner{padding:30px 10px}.photo-page-inner h2{font-size:23px}.photo-wall{gap:12px}}
 
+/* 第三页：我们的回忆便利贴墙 */
+#memoryPage{
+  min-height:100svh;width:100%;padding:64px 20px 76px;
+  background:radial-gradient(ellipse at 50% 8%,#fffdf7 0%,transparent 52%),linear-gradient(150deg,#f3eee4,#e9eee6 55%,#f7eae8);
+  display:flex;align-items:center;justify-content:center;
+}
+.memory-inner{width:min(100%,720px);text-align:center}
+.memory-kicker{font:10px system-ui;letter-spacing:4px;color:#ad8d70;margin-bottom:14px}
+.memory-inner h2{font-size:29px;font-weight:500;letter-spacing:4px;color:#526b59;margin:0}
+.memory-intro{font-size:13px;line-height:1.9;color:#899489;margin:12px 0 30px}
+.memory-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;align-items:center}
+.memory-note{
+  min-height:150px;padding:24px 18px 18px;position:relative;text-align:left;
+  box-shadow:0 8px 20px rgba(75,70,55,.12);border:1px solid rgba(120,100,75,.10);
+  display:flex;flex-direction:column;justify-content:center;
+}
+.memory-note::before{
+  content:"";position:absolute;top:-9px;left:calc(50% - 28px);width:56px;height:18px;
+  background:rgba(255,255,255,.52);transform:rotate(-3deg);box-shadow:0 1px 3px #0000000a;
+}
+.memory-note:nth-child(odd){transform:rotate(-1.6deg)}
+.memory-note:nth-child(even){transform:rotate(1.8deg)}
+.note-yellow{background:#fff1bd}.note-pink{background:#f9dfe3}.note-green{background:#e2edda}
+.note-lilac{background:#eae2f4}.note-blue{background:#dfeef1}.note-peach{background:#f8e4d2}
+.note-date{font-size:12px;letter-spacing:1px;color:#8b7965;margin-bottom:12px}
+.memory-note p{font-size:14px;line-height:1.85;color:#5e6258;margin:0;overflow-wrap:anywhere}
+.memory-count{text-align:center;min-height:170px}
+.memory-count p{font-size:14px}
+.memory-count strong{font-family:Georgia,serif;font-size:38px;line-height:1.3;color:#a76569}
+.memory-ending{margin:34px 0 0;color:#9a756d;font-size:14px;letter-spacing:1px}
+@media(max-width:420px){
+  #memoryPage{padding:52px 14px 64px}
+  .memory-wall{gap:17px 12px}
+  .memory-note{min-height:155px;padding:22px 13px 15px}
+  .memory-note p{font-size:13px;line-height:1.75}
+  .memory-count strong{font-size:34px}
+}
+
 </style>
 </head>
 <body>
@@ -242,6 +280,25 @@ body{display:block;padding:0}
       <div class="empty-frame"></div>
     </div>
         <p id="wallWish" class="wall-wish" aria-live="polite"><span>这面墙虽然现在是空的</span><span>但我希望不久的将来我们会填满它</span></p>
+  </div>
+</section>
+
+<section id="memoryPage" aria-label="我们的回忆">
+  <div class="memory-inner">
+    <div class="memory-kicker">OUR STORY · LITTLE MEMORIES</div>
+    <h2>我们的回忆</h2>
+    <p class="memory-intro">那些一起走过的日子，我都好好收起来啦。</p>
+    <div class="memory-wall">
+      <article class="memory-note note-yellow"><span class="note-date">2025.8.18</span><p>我们认识啦，那天你还以为我是女生叫我宝宝</p></article>
+      <article class="memory-note note-pink"><span class="note-date">2025.9.7</span><p>我们晚上打游戏连麦被你妈妈听见以为你谈恋爱了，你说我是女生才糊弄过去</p></article>
+      <article class="memory-note note-green"><span class="note-date">2025.10.31</span><p>你让我给你画圣诞树，还说我的字像小学生</p></article>
+      <article class="memory-note note-lilac"><span class="note-date">2026.2.15</span><p>我们在一起啦</p></article>
+      <article class="memory-note note-blue"><span class="note-date">2026.5.2</span><p>你第一次看我那个那个</p></article>
+      <article class="memory-note note-peach"><span class="note-date">2026.6.12</span><p>我因为你玩瑶跟别人的马可而吃醋</p></article>
+      <article class="memory-note note-pink memory-count"><span class="note-date">悄悄统计</span><p>我们一共说过<br><strong>66</strong><br>次对不起</p></article>
+      <article class="memory-note note-yellow memory-count"><span class="note-date">最喜欢的数字</span><p>我们一共说了<br><strong>263</strong><br>次爱你</p></article>
+    </div>
+    <p class="memory-ending">以后还要一起创造更多回忆 ♡</p>
   </div>
 </section>
 
