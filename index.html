@@ -138,19 +138,11 @@ footer{margin-top:27px;color:#a89d8c}
  .tree{font-size:72px}
 }
 
-/* 信件文字逐字浮现 */
+/* 信件文字逐字浮现：由 Web Animations API 控制，兼容手机浏览器 */
 .letter .letter-char{
-  display:inline;
-  opacity:0;
-  animation:letterCharIn .55s ease forwards;
-  animation-delay:var(--char-delay,0ms);
-}
-@keyframes letterCharIn{
-  from{opacity:0;filter:blur(3px);transform:translateY(5px)}
-  to{opacity:1;filter:blur(0);transform:translateY(0)}
-}
-@media(prefers-reduced-motion:reduce){
-  .letter .letter-char{animation:none;opacity:1;filter:none}
+  display:inline-block;
+  white-space:pre-wrap;
+  will-change:opacity,transform,filter;
 }
 
 </style>
@@ -210,16 +202,20 @@ if(pass.value==='0728'){
 box.classList.remove('show');
 letter.classList.add('show');
 document.body.classList.add('letter-open');
-/* 每次打开信件时，让标题、正文、署名和按钮文字依次浮现 */
+/* 每次打开信件时，逐字播放清晰可见的浮现动画 */
 letter.querySelectorAll('.letter h2,.letter .body,.letter .sign,.letter .close').forEach(el=>{
   const content=el.textContent;
-  el.textContent='';
+  el.replaceChildren();
   Array.from(content).forEach((char,index)=>{
     const span=document.createElement('span');
     span.className='letter-char';
     span.textContent=char;
-    span.style.setProperty('--char-delay',(index*32)+'ms');
     el.appendChild(span);
+    span.animate(
+      [{opacity:0,transform:'translateY(8px)',filter:'blur(3px)'},
+       {opacity:1,transform:'translateY(0)',filter:'blur(0)'}],
+      {duration:480,delay:index*55,fill:'both',easing:'ease-out'}
+    );
   });
 });
 pass.value='';
