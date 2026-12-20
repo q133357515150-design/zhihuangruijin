@@ -377,8 +377,8 @@ body{display:block;padding:0}
 <section id="endingPage" aria-label="下一个圣诞，还要一起">
   <div class="ending-inner">
     <div class="ending-kicker">UNTIL NEXT CHRISTMAS</div>
-    <h2>下一个圣诞，还要一起</h2>
-    <p class="ending-typed" id="endingTyped" aria-label="这些声音和字，都是给你的。圣诞快乐——凌渝凡"></p>
+    <h2>下一个圣诞<br>我们还要一起</h2>
+    <p class="ending-typed" id="endingTyped" aria-label="这些声音和字，都是给你的。圣诞快乐。凌渝凡"></p>
     <span class="ending-heart">♡</span>
   </div>
 </section>
@@ -468,7 +468,7 @@ photoPage.addEventListener('click',(event)=>{
 })();
 (()=>{
  const target=document.getElementById('endingTyped');
- const message='这些声音和字，都是给你的。圣诞快乐——凌渝凡';
+ const message='这些声音和字，都是给你的。圣诞快乐\n——凌渝凡';
  let started=false;
  const start=()=>{
   if(started)return;started=true;
@@ -482,22 +482,6 @@ photoPage.addEventListener('click',(event)=>{
   },{threshold:.35});
   observer.observe(document.getElementById('endingPage'));
  }else start();
-})();
-
-// 第三页任意位置点击或触摸，平滑前往第四页；音频卡片位于第四页，不受此监听影响。
-(()=>{
-  const memoryPage=document.getElementById('memoryPage');
-  const goToVoices=()=>{
-    document.getElementById('voicePage').scrollIntoView({behavior:'smooth',block:'start'});
-  };
-  memoryPage.addEventListener('click',(event)=>{
-    if(!event.isTrusted) return;
-    goToVoices();
-  });
-  memoryPage.addEventListener('touchend',(event)=>{
-    if(!event.isTrusted) return;
-    goToVoices();
-  },{passive:true});
 })();
 
 // 打开信件时就开始后台预加载六段录音；进入第四页时通常已经缓存好了。
