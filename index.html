@@ -171,6 +171,8 @@ body{display:block;padding:0}
 .empty-frame::before{content:"";position:absolute;inset:8px;border:1px solid #e7e0d3}
 .empty-frame span{position:absolute;inset:0;display:grid;place-items:center;color:#d8c9b6;font-size:22px}
 
+#photoPage{cursor:pointer}
+#photoPage button,#photoPage .arrow,#photoPage [class*="arrow"],#photoPage [aria-label*="前往下一页"]{display:none!important}
 .wall-wish{max-width:420px;margin:0 auto;color:#9a625b;font-size:15px;line-height:2;letter-spacing:1px;opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}
 .wall-wish.visible{opacity:1;transform:translateY(0)}
 @media(max-width:380px){.photo-page-inner{padding:30px 10px}.photo-page-inner h2{font-size:23px}.photo-wall{gap:12px}}
@@ -227,9 +229,9 @@ body{display:block;padding:0}
     <h2>留给我们的照片墙</h2>
     <p class="photo-subtitle">希望以后，这里会收藏很多美好的瞬间。</p>
     <div class="photo-wall">
-      <div class="empty-frame"><span>♡</span></div>
-      <div class="empty-frame"><span>♡</span></div>
-      <div class="empty-frame"><span>♡</span></div>
+      <div class="empty-frame"></div>
+      <div class="empty-frame"></div>
+      <div class="empty-frame"></div>
     </div>
         <p id="wallWish" class="wall-wish" aria-live="polite">这面墙虽然现在是空的，但我希望不久的将来我们会填满它</p>
   </div>
