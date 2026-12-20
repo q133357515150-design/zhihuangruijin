@@ -76,6 +76,58 @@ main{position:relative;z-index:1}
  .tree,.tree::after,.heart,.snowflake,.floating-heart{animation:none!important}
 }
 
+
+/* 更明显的视觉升级：圣诞贺卡式主视觉 */
+body{
+ min-height:100svh;padding:22px 16px;
+ background:
+  radial-gradient(ellipse at 50% 8%,rgba(255,255,255,.96),transparent 48%),
+  linear-gradient(145deg,#e8eee6 0%,#f7f1e8 48%,#e7ece5 100%);
+}
+main{
+ max-width:470px;padding:38px 24px 30px;
+ background:rgba(255,253,247,.82);
+ border:1px solid rgba(255,255,255,.95);
+ border-radius:28px;
+ box-shadow:0 22px 65px rgba(64,82,65,.14),inset 0 0 0 7px rgba(226,232,220,.42);
+ position:relative;isolation:isolate;
+}
+main::before{
+ content:"";position:absolute;inset:13px;border:1px solid #d9dfd3;
+ border-radius:19px;pointer-events:none;z-index:-1;
+}
+.kicker{margin-bottom:18px;color:#ad8d70;font-size:10px;letter-spacing:5px}
+h1{font-size:42px;color:#405d49;text-shadow:0 2px 0 #fff;letter-spacing:7px}
+h1 span{font-size:32px;color:#9a625b;letter-spacing:6px}
+.sub{color:#8b806f;margin:14px 0 19px}
+.tree{
+ font-size:82px;margin:13px 0 22px;
+ filter:drop-shadow(0 9px 8px rgba(66,91,65,.18));
+ animation:treeGlow 3s ease-in-out infinite;
+}
+.words{
+ display:inline-block;padding:15px 18px;border-top:1px solid #e5e3d8;
+ border-bottom:1px solid #e5e3d8;color:#69776b;
+}
+.heart{font-size:22px;margin:18px;color:#bd7770}
+.open{
+ background:linear-gradient(135deg,#718875,#526e59);color:#fff;
+ border:1px solid #647c68;padding:14px 28px;
+ box-shadow:0 8px 20px rgba(68,94,73,.22);
+}
+footer{margin-top:27px;color:#a89d8c}
+.dialog,.letter{box-shadow:0 24px 80px rgba(30,48,35,.3);border:1px solid #eee7d8}
+#christmasMusicBtn{
+ background:linear-gradient(135deg,#718875,#526e59);
+ border:1px solid rgba(255,255,255,.45);
+}
+.snowflake{color:#fff;text-shadow:0 0 8px #9fb6a5,0 0 2px #6f8d78}
+@media(max-width:380px){
+ main{padding:32px 18px 25px;border-radius:23px}
+ h1{font-size:36px}h1 span{font-size:28px}
+ .tree{font-size:72px}
+}
+
 </style>
 </head>
 <body>
