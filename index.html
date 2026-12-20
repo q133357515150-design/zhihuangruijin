@@ -249,7 +249,7 @@ body{display:block;padding:0}
 .ending-inner h2{margin:0 auto;color:#526b59;font-size:clamp(34px,8vw,58px);line-height:1.55;font-weight:850;letter-spacing:2px;text-shadow:0 2px 0 #fff,0 5px 18px rgba(82,107,89,.13);-webkit-text-stroke:.35px currentColor}
 .ending-typed{min-height:3.8em;margin:34px auto 0;max-width:560px;color:#94766c;font-size:clamp(15px,3.8vw,18px);line-height:2.1;letter-spacing:1.5px;font-weight:500;white-space:pre-line;text-align:center}
 .ending-typed::after{content:none!important;display:none!important}
-.ending-typed .ending-signature{display:block;text-align:right;margin-top:2px}
+.ending-typed .ending-signature{display:block!important;width:100%!important;text-align:right!important;margin-top:2px!important;min-height:1em}
 @keyframes endingCaret{50%{opacity:0}}
 .ending-heart{display:block;margin-top:24px;color:#b98580;font-size:25px;animation:endingPulse 2s ease-in-out infinite}
 @keyframes endingPulse{50%{transform:scale(1.16);opacity:.7}}
@@ -379,7 +379,7 @@ body{display:block;padding:0}
   <div class="ending-inner">
     <div class="ending-kicker">UNTIL NEXT CHRISTMAS</div>
     <h2>下一个圣诞<br>我们还要一起</h2>
-    <p class="ending-typed" id="endingTyped" aria-label="这些声音和字，都是给你的。圣诞快乐。凌渝凡"></p>
+    <div class="ending-typed" id="endingTyped" aria-label="这些声音和字，都是给你的。圣诞快乐。凌渝凡"><span id="endingMessage"></span><span class="ending-signature" id="endingSignature"></span></div>
     <span class="ending-heart">♡</span>
   </div>
 </section>
@@ -504,13 +504,15 @@ photoPage.addEventListener('click',(event)=>{
  });
 })();
 (()=>{
- const target=document.getElementById('endingTyped');
- const message='这些声音和字，都是给你的。圣诞快乐\n——凌渝凡';
+ const target=document.getElementById('endingMessage');
+ const signature=document.getElementById('endingSignature');
+ const message='这些声音和字，都是给你的。圣诞快乐';
+ const sign='——凌渝凡';
  let started=false;
  const start=()=>{
   if(started)return;started=true;
   let index=0;
-  const type=()=>{if(index<message.length){const ch=message.charAt(index++);if(ch==='\n'){target.insertAdjacentHTML('beforeend','<span class="ending-signature"></span>');}else{const signature=target.querySelector('.ending-signature');if(signature){signature.textContent+=ch;}else{target.textContent+=ch;}}setTimeout(type,105);}};
+  const type=()=>{if(index<message.length){target.textContent+=message.charAt(index++);setTimeout(type,105);}else{let j=0;const typeSignature=()=>{if(j<sign.length){signature.textContent+=sign.charAt(j++);setTimeout(typeSignature,105);}};typeSignature();}};
   type();
  };
  if('IntersectionObserver' in window){
