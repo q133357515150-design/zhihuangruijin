@@ -357,28 +357,19 @@ const closeLetterAndGoNext=()=>{
 document.getElementById('nextPage').onclick=closeLetterAndGoNext;
 const photoPage=document.getElementById('photoPage');
 const wallWish=document.getElementById('wallWish');
-// 第二页：第一次点击显示文字；文字显示后，再次点击任意位置进入第三页。
+// 第二页：点击事件只在用户实际点到第二页时触发，不依赖 IntersectionObserver。
 wallWish.classList.remove('visible');
 wallWish.setAttribute('aria-hidden','true');
-let photoPageReady=false;
 let wallWishShown=false;
-const photoPageObserver=new IntersectionObserver((entries)=>{
-  if(entries.some(entry=>entry.isIntersecting && entry.intersectionRatio>=0.5)){
-    photoPageReady=true;
-  }else if(entries.every(entry=>!entry.isIntersecting)){
-    photoPageReady=false;
-  }
-},{threshold:[0.5]});
-photoPageObserver.observe(photoPage);
 photoPage.addEventListener('click',(event)=>{
-  if(!event.isTrusted || !photoPageReady) return;
+  if(!event.isTrusted) return;
   if(!wallWishShown){
     wallWishShown=true;
     wallWish.classList.add('visible');
     wallWish.removeAttribute('aria-hidden');
-  }else{
-    document.getElementById('memoryPage').scrollIntoView({behavior:'smooth',block:'start'});
+    return;
   }
+  document.getElementById('memoryPage').scrollIntoView({behavior:'smooth',block:'start'});
 });
 box.onclick=e=>{if(e.target===box)box.classList.remove('show')};
 letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');document.body.classList.remove('letter-open')}};
