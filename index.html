@@ -589,17 +589,33 @@ letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');documen
     bottom: 22px;
     z-index: 9999;
     border: none;
-    border-radius: 30px;
-    padding: 12px 18px;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: grid;
+    place-items: center;
     background: #718875;
     color: white;
-    font-size: 14px;
+    font-size: 20px;
+    line-height: 1;
     box-shadow: 0 3px 12px #0002;
     cursor: pointer;
   }
+  #christmasMusicBtn .music-note {
+    display: block;
+    line-height: 1;
+    animation: christmasNoteSpin 5s linear infinite;
+    animation-play-state: paused;
+  }
+  #christmasMusicBtn.is-playing .music-note { animation-play-state: running; }
+  @keyframes christmasNoteSpin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    #christmasMusicBtn .music-note { animation: none; }
+  }
 </style>
 
-<button id="christmasMusicBtn" type="button">♫ 播放音乐</button>
+<button id="christmasMusicBtn" type="button" aria-label="播放音乐" aria-pressed="false"><span class="music-note" aria-hidden="true">♪</span></button>
 <audio id="christmasAudio" preload="auto" playsinline src="./mvmp4265_%E6%A0%91_%E5%9C%A3%E8%AF%9E%E5%BF%AB%E4%B9%90%E5%8A%B3%E4%BC%A6%E6%96%AF%E5%85%88%E7%94%9F%EF%BC%81_013Pa3jW13I0Dd_1_0%20%5Bmqms%5D.mp3"></audio>
 
 <script>
@@ -610,7 +626,12 @@ letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');documen
   let resumeTimer = null;
   let retryCount = 0;
   const MAX_RETRIES = 3;
-  const setMusicLabel = (label) => { musicBtn.textContent = label; };
+  const setMusicLabel = (label) => {
+    const playing = !audio.paused && !audio.ended && !audio.error;
+    musicBtn.setAttribute('aria-label', label.replace('♫ ', ''));
+    musicBtn.setAttribute('aria-pressed', String(playing));
+    musicBtn.classList.toggle('is-playing', playing);
+  };
   const updateMusicLabel = () => {
     if (audio.error) setMusicLabel('♫ 播放失败，请重试');
     else if (!audio.paused && !audio.ended) setMusicLabel('♫ 暂停音乐');
@@ -671,17 +692,23 @@ letter.onclick=e=>{if(e.target===letter){letter.classList.remove('show');documen
     if (document.getElementById('letter').classList.contains('show')) tryResumeMusic();
   });
   musicObserver.observe(document.getElementById('letter'), {attributes:true, attributeFilter:['class']});
+  const startChristmasMusic = async () => {
+    if (!audio.paused && !audio.ended && !audio.error) return;
+    musicWanted = true;
+    retryCount = 0;
+    try {
+      if (audio.error) audio.load();
+      await audio.play();
+      updateMusicLabel();
+    } catch (_) {
+      setMusicLabel('♫ 播放失败，请重试');
+    }
+  };
+  // 在信封点击的真实用户手势内开始播放，不等待密码验证。
+  document.getElementById('show').addEventListener('click', startChristmasMusic, { capture: true });
   musicBtn.addEventListener('click', async () => {
-    if (audio.paused) {
-      musicWanted = true;
-      retryCount = 0;
-      try {
-        if (audio.error) audio.load();
-        await audio.play();
-        updateMusicLabel();
-      } catch (_) {
-        setMusicLabel('♫ 播放失败，请重试');
-      }
+    if (audio.paused || audio.ended || audio.error) {
+      await startChristmasMusic();
     } else {
       musicWanted = false;
       if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; }
